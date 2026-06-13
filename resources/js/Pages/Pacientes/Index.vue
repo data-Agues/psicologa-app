@@ -5,8 +5,8 @@ import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import pacientes from '@/routes/pacientes';
 import AppLayout from '@/layouts/AppLayout.vue';
+import pacientesRoutes from '@/routes/pacientes';
 
 const props = defineProps({
     pacientes: Object,
@@ -26,7 +26,7 @@ const search = ref(props.filters?.search ?? '');
 
 watch(search, (value) => {
     router.get(
-        pacientes.index(),
+        pacientesRoutes.index(),
         { search: value },
         {
             preserveState: true,
@@ -37,7 +37,7 @@ watch(search, (value) => {
 
 function destroy(id: number) {
     if (confirm('¿Seguro que deseas eliminar este paciente?')) {
-        router.delete(pacientes.destroy(id));
+        router.delete(pacientesRoutes.destroy(id));
     }
 }
 </script>
@@ -69,7 +69,7 @@ function destroy(id: number) {
                     />
                 </div>
 
-                <Link :href="pacientes.create()">
+                <Link :href="pacientesRoutes.create()">
                     <Button>Nuevo paciente</Button>
                 </Link>
             </div>
@@ -101,7 +101,7 @@ function destroy(id: number) {
                             </td>
 
                             <td class="px-4 py-3 flex gap-2">
-                                <Link :href="pacientes.edit(paciente.id)">
+                                <Link :href="pacientesRoutes.edit(paciente.id)">
                                     <Button variant="outline" size="sm">Editar</Button>
                                 </Link>
 
