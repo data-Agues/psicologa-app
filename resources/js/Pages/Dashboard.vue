@@ -52,7 +52,7 @@ defineProps<{
 
       <!-- Paciente -->
       <div v-else>
-        <h1 class="text-2xl font-bold mb-6">Bienvenida</h1>
+        <h1 class="text-2xl font-bold mb-6">Bienvenido/a</h1>
         <div class="grid grid-cols-2 gap-4 mb-8">
           <div class="bg-white rounded-xl border p-4 text-center shadow-sm">
             <p class="text-3xl font-bold text-green-600">{{ totalCitas }}</p>
