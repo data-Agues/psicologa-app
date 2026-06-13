@@ -9,6 +9,8 @@ use Stripe\Checkout\Session;
 
 class PagoController extends Controller
 {
+    // Generar la sesión de pago seguro en Stripe con los datos de la consulta
+
     public function crear(Request $request)
     {
         Stripe::setApiKey(config('services.stripe.secret'));
@@ -35,6 +37,8 @@ class PagoController extends Controller
         return response()->json(['url' => $checkout->url]);
     }
 
+    // Recibir la confirmación del webhook de Stripe y validar el estado del pago
+    
     public function confirmar(Request $request)
     {
     $sesion = Sesion::findOrFail($request->sesion_id);

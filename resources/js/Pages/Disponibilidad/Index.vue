@@ -1,40 +1,52 @@
-<script setup>
-import { ref } from 'vue'
-import AppLayout from '@/layouts/AppLayout.vue'
+<script setup lang="ts">
 import { Link } from '@inertiajs/vue3'
+import { ref } from 'vue'
 import CalendarioMensual from '@/components/Agenda/CalendarioMensual.vue'
+import AppLayout from '@/layouts/AppLayout.vue'
 
-const fechaSeleccionada = ref('')
-const cargando = ref(false)
-const horasDisponibles = ref([])
-const cargandoHoras = ref(false)
+// Definimos una interfaz básica para la sesión
+interface Sesion {
+  hora: string;
+  estado: string;
+}
 
-const seleccionarFecha = async (fecha) => {
+const fechaSeleccionada = ref<string>('')
+const cargando = ref<boolean>(false)
+const horasDisponibles = ref<string[]>([]) // Corregido: Ya no infiere 'never[]'
+const cargandoHoras = ref<boolean>(false)
+
+// Corregido: Añadido tipo 'string' al parámetro fecha
+const seleccionarFecha = async (fecha: string) => {
   fechaSeleccionada.value = fecha
   cargandoHoras.value = true
 
   const res = await fetch(`/sesiones-dia?fecha=${fecha}`)
-  const sesiones = await res.json()
-
+  const sesiones: Sesion[] = await res.json()
+  
   const todasLasHoras = ['19:00', '20:00', '21:00']
+  
+  // Corregido: Añadido tipo 's' para el bucle de sesiones
   horasDisponibles.value = todasLasHoras.filter(hora =>
-    !sesiones.some(s => s.hora === hora && (s.estado === 'confirmada' || s.estado === 'pendiente'))
+    !sesiones.some((s: Sesion) => s.hora === hora && (s.estado === 'confirmada' || s.estado === 'pendiente'))
   )
 
   cargandoHoras.value = false
 }
 
-const reservar = async (hora) => {
+// Corregido: Añadido tipo 'string' al parámetro hora
+const reservar = async (hora: string) => {
   cargando.value = true
 
-  const token = document.head.querySelector('meta[name="csrf-token"]')?.content
+  // Corregido: Casteado a HTMLMetaElement para que reconozca la propiedad '.content'
+  const metaElement = document.head.querySelector('meta[name="csrf-token"]') as HTMLMetaElement | null
+  const token = metaElement?.content
     ?? document.cookie.split('; ').find(r => r.startsWith('XSRF-TOKEN='))?.split('=')[1]
 
   const response = await fetch('/sesiones', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'X-CSRF-TOKEN': decodeURIComponent(token),
+      'X-CSRF-TOKEN': decodeURIComponent(token || ''),
     },
     body: JSON.stringify({
       fecha: fechaSeleccionada.value,
@@ -43,6 +55,7 @@ const reservar = async (hora) => {
   })
 
   const data = await response.json()
+  
   if (data.url) {
     window.location.href = data.url
   } else {

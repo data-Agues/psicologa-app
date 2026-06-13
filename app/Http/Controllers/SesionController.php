@@ -8,6 +8,8 @@ use Illuminate\Http\Request;
 
 class SesionController extends Controller
 {
+    // Verificar que la franja horaria solicitada no esté ocupada por otro paciente
+
     public function storeGlobal(Request $request)
 {
     $request->validate([
@@ -25,7 +27,8 @@ class SesionController extends Controller
     if ($ocupado) {
         return back()->withErrors(['hora' => 'Este horario ya está ocupado.']);
     }
-
+    // Registrar la reserva en estado "pendiente" hasta recibir la confirmación bancaria
+    
     $sesion = Sesion::create([
         'paciente_id' => $paciente->id,
         'fecha' => $request->fecha,
